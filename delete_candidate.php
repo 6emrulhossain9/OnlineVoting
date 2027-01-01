@@ -11,7 +11,8 @@ $stmt->bind_param("i", $id);
 if ($stmt->execute()) {
     echo "Candidate deleted successfully";
 } else {
-    echo "Error: " . $stmt->error;
+    error_log("delete_candidate.php error: " . $stmt->error);
+    echo "Failed to delete candidate.";
 }
 $stmt->close();
 $conn->close();

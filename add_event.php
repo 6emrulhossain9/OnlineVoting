@@ -14,7 +14,8 @@ $stmt->bind_param("sss", $title, $start_time, $end_time);
 if ($stmt->execute()) {
     echo "Event added successfully";
 } else {
-    echo "Error: " . $stmt->error;
+    error_log("add_event.php error: " . $stmt->error);
+    echo "Failed to add event.";
 }
 $stmt->close();
 $conn->close();

@@ -108,6 +108,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+}
+
         const voteTallyContainer = document.getElementById('vote-tally-container');
     const logoutBtn = document.getElementById('logout-btn');
     const winnersContainer = document.getElementById('winners-container');
@@ -132,7 +138,7 @@
                 const res = await fetch('get_candidates.php');
                 const candidates = await res.json();
 
-                voteTallyContainer.innerHTML = '';
+                    voteTallyContainer.innerHTML = '';
                 const positions = [...new Set(candidates.map(c => c.position))];
                 positions.forEach(position => {
                     const candidatesForPosition = candidates.filter(c => c.position === position);
@@ -142,8 +148,8 @@
                     const col = document.createElement('div');
                     col.className = 'col-md-6 chart-container';
                     col.innerHTML = `
-                        <h5>${position} Results</h5>
-                        <canvas id="chart-${position.replace(/\s/g, '-')}" style="height: 250px;"></canvas>
+                        <h5>${escapeHtml(position)} Results</h5>
+                        <canvas id="chart-${escapeHtml(String(position).replace(/[^a-zA-Z0-9_-]/g, '-'))}" style="height: 250px;"></canvas>
                     `;
                     voteTallyContainer.appendChild(col);
 
@@ -230,7 +236,7 @@
                     const card = document.createElement('div');
                     card.className = 'box';
                     const title = document.createElement('h5');
-                    title.innerHTML = `${evt.title} <small class="text-muted" style="font-weight:400;">(ended ${new Date(evt.end_time).toLocaleString()})</small>`;
+                    title.innerHTML = `${escapeHtml(evt.title)} <small class="text-muted" style="font-weight:400;">(ended ${escapeHtml(new Date(evt.end_time).toLocaleString())})</small>`;
                     card.appendChild(title);
 
                     byPos.forEach((list, pos) => {
@@ -251,9 +257,9 @@
                             p.className = 'text-muted';
                             p.textContent = 'No votes cast.';
                         } else if (winners.length === 1) {
-                            p.innerHTML = `<span class="badge badge-success mr-2">Winner</span> ${winners[0].name} <span class="text-muted">(${maxVotes} votes)</span>`;
+                            p.innerHTML = `<span class="badge badge-success mr-2">Winner</span> ${escapeHtml(winners[0].name)} <span class="text-muted">(${escapeHtml(maxVotes)} votes)</span>`;
                         } else {
-                            const names = winners.map(w => w.name).join(', ');
+                            const names = winners.map(w => escapeHtml(w.name)).join(', ');
                             p.innerHTML = `<span class="badge badge-warning mr-2">Tie</span> ${names} <span class="text-muted">(${maxVotes} votes)</span>`;
                         }
                         sec.appendChild(p);

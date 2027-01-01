@@ -1,3 +1,9 @@
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const welcomeUser = document.getElementById('welcome-user');
     const candidatesList = document.getElementById('candidates-list');
@@ -29,8 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const candidateDiv = document.createElement('div');
                     candidateDiv.className = 'candidate';
                     candidateDiv.innerHTML = `
-                        <span class="candidate-name">${candidate.name}</span>
-                        ${isVoted ? `<span class="vote-count">${candidate.votes} Votes</span>` : `<button class="vote-btn" data-id="${candidate.id}">Vote</button>`}
+                        <span class="candidate-name">${escapeHtml(candidate.name)}</span>
+                        ${isVoted ? `<span class="vote-count">${escapeHtml(candidate.votes)} Votes</span>` : `<button class="vote-btn" data-id="${escapeHtml(candidate.id)}">Vote</button>`}
                     `;
                     candidatesList.appendChild(candidateDiv);
                 });

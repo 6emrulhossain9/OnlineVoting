@@ -144,16 +144,21 @@
             try {
                 const res = await fetch('get_candidates.php');
                 const candidates = await res.json();
+                function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+}
                 candidatesTableBody.innerHTML = '';
                 candidates.forEach((c, idx) => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${idx + 1}</td>
-                        <td>${c.name}</td>
-                        <td>${c.position}</td>
-                        <td>${c.event_title}</td> <!-- Display event title -->
-                        <td>${c.votes}</td>
-                        <td><button class="btn btn-sm btn-delete" data-id="${c.id}"><i class="fa fa-trash"></i> Delete</button></td>
+                        <td>${escapeHtml(c.name)}</td>
+                        <td>${escapeHtml(c.position)}</td>
+                        <td>${escapeHtml(c.event_title)}</td> <!-- Display event title -->
+                        <td>${escapeHtml(c.votes)}</td>
+                        <td><button class="btn btn-sm btn-delete" data-id="${escapeHtml(c.id)}"><i class="fa fa-trash"></i> Delete</button></td>
                     `;
                     candidatesTableBody.appendChild(tr);
                 });

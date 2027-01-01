@@ -15,7 +15,8 @@ $stmt->bind_param("ssi", $name, $position, $event_id); // 'i' for integer event_
 if ($stmt->execute()) {
     echo "Candidate added successfully";
 } else {
-    echo "Error: " . $stmt->error;
+    error_log("add_candidate.php error: " . $stmt->error);
+    echo "Failed to add candidate.";
 }
 $stmt->close();
 $conn->close();

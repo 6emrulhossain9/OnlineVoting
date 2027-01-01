@@ -106,19 +106,24 @@
             try {
                 const res = await fetch('get_users.php');
                 const users = await res.json();
+                function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+}
                 usersTableBody.innerHTML = '';
                 users.forEach((u, idx) => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${idx + 1}</td>
-                        <td>${u.username}</td>
-                        <td>${u.full_name}</td>
-                        <td>${u.student_id}</td>
-                        <td>${u.phone_number}</td>
-                        <td>${u.department}</td>
-                        <td>${u.section}</td>
-                        <td>${u.email ? u.email : '-'}</td>
-                        <td>${u.role}</td>
+                        <td>${escapeHtml(u.username)}</td>
+                        <td>${escapeHtml(u.full_name)}</td>
+                        <td>${escapeHtml(u.student_id)}</td>
+                        <td>${escapeHtml(u.phone_number)}</td>
+                        <td>${escapeHtml(u.department)}</td>
+                        <td>${escapeHtml(u.section)}</td>
+                        <td>${u.email ? escapeHtml(u.email) : '-'}</td>
+                        <td>${escapeHtml(u.role)}</td>
                     `;
                     usersTableBody.appendChild(tr);
                 });

@@ -118,15 +118,20 @@ if (!sessionStorage.getItem('admin_logged_in')) {
             try {
                 const res = await fetch('get_events.php');
                 const events = await res.json();
+                function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+}
                 eventsTableBody.innerHTML = '';
                 events.forEach((e, idx) => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${idx + 1}</td>
-                        <td>${e.title}</td>
+                        <td>${escapeHtml(e.title)}</td>
                         <td>${new Date(e.start_time).toLocaleString()}</td>
                         <td>${new Date(e.end_time).toLocaleString()}</td>
-                        <td><button class="btn text-danger btn-delete-event" data-id="${e.id}"><i class="fa fa-trash"></i> Delete</button></td>
+                        <td><button class="btn text-danger btn-delete-event" data-id="${escapeHtml(e.id)}"><i class="fa fa-trash"></i> Delete</button></td>
                     `;
                     eventsTableBody.appendChild(tr);
                 });
